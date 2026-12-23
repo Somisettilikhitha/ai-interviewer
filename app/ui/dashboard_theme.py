@@ -132,13 +132,22 @@ p, label, [data-testid="stMarkdownContainer"] { color: var(--text); }
 }
 .interview-context-label {
   margin-bottom: 5px;
-  color: #64748B;
+  color: #1D4ED8;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .08em;
   text-transform: uppercase;
 }
 .interview-context-value { color: #0F172A; font-size: 14px; font-weight: 700; }
+.interview-question {
+  margin: 14px 0 8px;
+  padding: 12px 14px;
+  border: 1px solid #000000;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #1E293B;
+  line-height: 1.55;
+}
 
 [data-testid="stChatMessage"] {
   margin: 10px 0;

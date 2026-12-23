@@ -702,7 +702,9 @@ else:
         answers = []
         for question in result["questions"]:
             st.markdown(
-                f"**{question['sequence_number']}.** {question['question_text']}"
+                f'<div class="interview-question"><strong>{question["sequence_number"]}.</strong> '
+                f'{html.escape(str(question["question_text"]))}</div>',
+                unsafe_allow_html=True,
             )
             answer = st.text_area(
                 f"Your answer to question {question['sequence_number']}",
