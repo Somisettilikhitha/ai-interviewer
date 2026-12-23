@@ -30,6 +30,23 @@ def create_interview(
     return interview_id
 
 
+def _get_interview_questions(db, interview_id: str):
+    return db.execute(
+        "SELECT id, interview_id, sequence_number, question_text, question_type, "
+        "skill_area, difficulty, answer_text FROM ("
+        "SELECT q.id, q.interview_id, q.sequence_number, q.question_text, "
+        "q.question_type, q.skill_area, q.difficulty, a.answer_text, "
+        "ROW_NUMBER() OVER ("
+        "PARTITION BY q.sequence_number "
+        "ORDER BY CASE WHEN a.id IS NULL THEN 1 ELSE 0 END, q.rowid"
+        ") AS row_number FROM interview_questions q "
+        "LEFT JOIN interview_answers a ON a.question_id=q.id "
+        "WHERE q.interview_id=?"
+        ") WHERE row_number=1 ORDER BY sequence_number",
+        (interview_id,),
+    ).fetchall()
+
+
 def get_interview(interview_id: str):
     with connect() as db:
         row = db.execute(
@@ -37,34 +54,29 @@ def get_interview(interview_id: str):
             "JOIN candidates c ON c.id = i.candidate_id WHERE i.id = ?",
             (interview_id,),
         ).fetchone()
-        count = db.execute(
-            "SELECT COUNT(*) FROM interview_questions WHERE interview_id = ?", (interview_id,)
-        ).fetchone()[0]
-        answered = db.execute(
-            "SELECT COUNT(*) FROM interview_answers WHERE interview_id = ?", (interview_id,)
-        ).fetchone()[0]
-        current = db.execute(
-            "SELECT q.question_text FROM interview_questions q "
-            "LEFT JOIN interview_answers a ON a.question_id=q.id "
-            "WHERE q.interview_id=? AND a.id IS NULL "
-            "ORDER BY q.sequence_number LIMIT 1",
-            (interview_id,),
-        ).fetchone()
-        questions = db.execute(
-            "SELECT q.id, q.sequence_number, q.question_text, a.answer_text "
-            "FROM interview_questions q LEFT JOIN interview_answers a ON a.question_id=q.id "
-            "WHERE q.interview_id=? ORDER BY q.sequence_number",
-            (interview_id,),
-        ).fetchall()
-    if not row:
-        return None
+        if not row:
+            return None
+        question_rows = _get_interview_questions(db, interview_id)
     result = dict(row)
     plan = json.loads(result["question_plan"])
-    result["question_count"] = len(plan) or count
+    result["question_count"] = len(plan) or len(question_rows)
+    answered = sum(question["answer_text"] is not None for question in question_rows)
+    current = next(
+        (question for question in question_rows if question["answer_text"] is None),
+        None,
+    )
     result["current_question"] = min(answered + 1, result["question_count"]) if result["status"] == "in_progress" else 0
     result["current_question_text"] = current["question_text"] if current else None
     result["answered_question_count"] = answered
-    result["questions"] = [dict(question) for question in questions]
+    result["questions"] = [
+        {
+            "id": question["id"],
+            "sequence_number": question["sequence_number"],
+            "question_text": question["question_text"],
+            "answer_text": question["answer_text"],
+        }
+        for question in question_rows
+    ]
     return result
 
 
@@ -80,6 +92,11 @@ def start_interview(interview_id: str, question_count: int = 6):
         ).fetchone()
     if not row:
         raise KeyError("INTERVIEW_NOT_FOUND")
+    existing_plan = json.loads(row["question_plan"] or "[]")
+    if existing_plan:
+        return existing_plan
+    if row["status"] != "setup":
+        raise ValueError("INTERVIEW_NOT_IN_SETUP")
     if not resume:
         raise ValueError("RESUME_REQUIRED")
 
@@ -106,10 +123,19 @@ def start_interview(interview_id: str, question_count: int = 6):
         row["target_role"], row["experience_level"], context, question_count
     )
     with connect() as db:
-        db.execute(
-            "UPDATE interviews SET status='in_progress', question_plan=? WHERE id=?",
+        updated = db.execute(
+            "UPDATE interviews SET status='in_progress', question_plan=? "
+            "WHERE id=? AND status='setup' AND question_plan='[]'",
             (json.dumps(plan), interview_id),
         )
+        if updated.rowcount != 1:
+            current = db.execute(
+                "SELECT question_plan FROM interviews WHERE id=?",
+                (interview_id,),
+            ).fetchone()
+            if current and current["question_plan"]:
+                return json.loads(current["question_plan"])
+            raise ValueError("INTERVIEW_NOT_IN_SETUP")
         for index, item in enumerate(plan, 1):
             db.execute(
                 "INSERT INTO interview_questions(id,interview_id,sequence_number,question_text,question_type,skill_area,difficulty) "
@@ -132,13 +158,11 @@ def submit_answer(interview_id: str, answer: str):
     if not answer:
         raise ValueError("EMPTY_ANSWER")
     with connect() as db:
-        question = db.execute(
-            "SELECT q.* FROM interview_questions q "
-            "LEFT JOIN interview_answers a ON a.question_id=q.id "
-            "WHERE q.interview_id=? AND a.id IS NULL "
-            "ORDER BY q.sequence_number LIMIT 1",
-            (interview_id,),
-        ).fetchone()
+        questions = _get_interview_questions(db, interview_id)
+        question = next(
+            (item for item in questions if item["answer_text"] is None),
+            None,
+        )
         if not question:
             raise ValueError("NO_CURRENT_QUESTION")
         db.execute(
@@ -148,22 +172,12 @@ def submit_answer(interview_id: str, answer: str):
         )
 
     with connect() as db:
-        unanswered = db.execute(
-            "SELECT COUNT(*) FROM interview_questions q "
-            "LEFT JOIN interview_answers a ON a.question_id=q.id "
-            "WHERE q.interview_id=? AND a.id IS NULL",
-            (interview_id,),
-        ).fetchone()[0]
+        questions = _get_interview_questions(db, interview_id)
+        unanswered = [
+            item for item in questions if item["answer_text"] is None
+        ]
     if unanswered:
-        with connect() as db:
-            next_question = db.execute(
-                "SELECT q.* FROM interview_questions q "
-                "LEFT JOIN interview_answers a ON a.question_id=q.id "
-                "WHERE q.interview_id=? AND a.id IS NULL "
-                "ORDER BY q.sequence_number LIMIT 1",
-                (interview_id,),
-            ).fetchone()
-        return {"complete": False, "next_question": dict(next_question)}
+        return {"complete": False, "next_question": dict(unanswered[0])}
     return {"complete": True, "next_question": None}
 
 
@@ -188,10 +202,7 @@ def submit_answers(interview_id: str, answers: list[dict[str, str]]):
         if interview["status"] != "in_progress":
             raise ValueError("INTERVIEW_NOT_IN_PROGRESS")
 
-        questions = db.execute(
-            "SELECT id FROM interview_questions WHERE interview_id=? ORDER BY sequence_number",
-            (interview_id,),
-        ).fetchall()
+        questions = _get_interview_questions(db, interview_id)
         question_ids = {question["id"] for question in questions}
         if not question_ids or set(answer_by_question) != question_ids:
             raise ValueError("ANSWERS_REQUIRED")

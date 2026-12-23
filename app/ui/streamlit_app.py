@@ -698,15 +698,25 @@ else:
     elif interview["status"] == "in_progress":
         st.subheader("Interview room")
         result = api_get(f"/interviews/{interview_id}")
-        st.progress(
-            min(result["answered_question_count"] / max(result["question_count"], 1), 1.0)
+        questions = result["questions"]
+        total_question_count = len(questions)
+        answered_count = sum(
+            bool(
+                str(
+                    st.session_state.get(
+                        f"answer_{question['id']}",
+                        question["answer_text"] or "",
+                    )
+                    or ""
+                ).strip()
+            )
+            for question in questions
         )
-        st.write(
-            f"Answers submitted: {result['answered_question_count']} / {result['question_count']}"
-        )
+        st.progress(answered_count / max(total_question_count, 1))
+        st.write(f"Answers filled: {answered_count} / {total_question_count}")
         st.subheader("All interview questions")
         answers = []
-        for question in result["questions"]:
+        for question in questions:
             st.markdown(
                 f'<div class="interview-question"><strong>{question["sequence_number"]}. '
                 f'</strong>{html.escape(str(question["question_text"]))}</div>',

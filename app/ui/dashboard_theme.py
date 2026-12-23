@@ -141,12 +141,9 @@ p, label, [data-testid="stMarkdownContainer"] { color: var(--text); }
 .interview-context-value { color: #0F172A; font-size: 14px; font-weight: 700; }
 .interview-question {
   margin: 14px 0 8px;
-  padding: 12px 14px;
-  border: 1px solid #000000;
-  border-radius: 8px;
-  background: #FFFFFF;
-  color: #1E293B;
+  color: #000000;
   font-size: 15px;
+  font-weight: 700;
   line-height: 1.55;
 }
 
@@ -258,12 +255,12 @@ p, label, [data-testid="stMarkdownContainer"] { color: var(--text); }
   box-shadow: 0 0 0 3px rgba(59,130,246,.13);
 }
 [data-testid="stAlert"] { border-radius: 11px; }
-[data-testid="stProgress"] [role="progressbar"] {
-  background: #BFDBFE !important;
+[data-testid="stProgress"] [data-baseweb="progress-bar"] > div > div {
+  background-color: #BFDBFE !important;
   border-radius: 999px;
 }
-[data-testid="stProgress"] [role="progressbar"] > div {
-  background: #2563EB !important;
+[data-testid="stProgress"] [data-baseweb="progress-bar"] > div > div > div {
+  background-color: #1D4ED8 !important;
   border-radius: 999px;
 }
 [data-testid="stExpander"] {
