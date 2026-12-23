@@ -14,7 +14,8 @@ A resume-aware interview practice app built with Streamlit and FastAPI. Practice
 
 ## Technology
 
-- Python 3.12
+- Python 3.12 (for the FastAPI backend on Render)
+- Python 3.11 (for local development and the Streamlit app)
 - Streamlit
 - FastAPI
 - SQLite
