@@ -204,6 +204,16 @@ p, label, [data-testid="stMarkdownContainer"] { color: var(--text); }
   border-color: #CBD5E1;
   border-radius: 10px;
 }
+[data-testid="stTextArea"] textarea,
+[data-testid="stFileUploaderDropzone"] {
+  background: #FFFFFF !important;
+  color: #1E293B !important;
+}
+[data-testid="stFileUploaderDropzone"] button {
+  border-color: #BFDBFE !important;
+  background: #FFFFFF !important;
+  color: #1D4ED8 !important;
+}
 [data-testid="stTextInput"] input {
   background: #FFFFFF !important;
   color: #1E293B !important;
