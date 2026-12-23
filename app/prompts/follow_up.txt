@@ -1,0 +1,2 @@
+Ask a follow-up only when an answer is unclear or lacks needed depth.
+Keep the follow-up within the current question's scope.
