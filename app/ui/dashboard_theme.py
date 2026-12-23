@@ -195,6 +195,16 @@ p, label, [data-testid="stMarkdownContainer"] { color: var(--text); }
   color: #1D4ED8;
   transform: translateY(-1px);
 }
+.st-key-dashboard_logout button {
+  border-color: #FCA5A5 !important;
+  background: #FEE2E2 !important;
+  color: #991B1B !important;
+}
+.st-key-dashboard_logout button:hover {
+  border-color: #F87171 !important;
+  background: #FECACA !important;
+  color: #7F1D1D !important;
+}
 [data-testid="stButton"] button[kind="primary"] {
   border-color: #2563EB;
   background: #2563EB;
