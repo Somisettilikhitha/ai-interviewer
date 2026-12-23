@@ -1,9 +1,15 @@
 import html
 import re
+import sys
+from pathlib import Path
 
 import requests
 import streamlit as st
 import streamlit.components.v1 as components
+
+_PROJECT_ROOT = str(Path(__file__).resolve().parents[2])
+if _PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, _PROJECT_ROOT)
 
 from app.core.config import settings
 from app.integrations.avatar_provider import AvatarProviderUnavailable, managed_agent_embed_url
