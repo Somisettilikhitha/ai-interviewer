@@ -31,6 +31,10 @@ Open FastAPI docs at `http://127.0.0.1:8000/docs` and the UI at `http://localhos
 The UI opens on the AI Interviewer landing page. Create an account or sign in to use the dashboard, or choose **Try Demo** to start a separate anonymous session without an account.
 The interview setup is conversational: enter your name, upload a PDF, review a role suggestion based on extracted resume details, confirm or edit the role, and choose text or the configured video agent. Text interviews use the existing six-question default.
 
+## Deployment
+
+The Streamlit UI and FastAPI backend are separate services. Deploy the API to a host that provides a public HTTPS URL, then set `API_URL` in the Streamlit app's secrets to that URL ending in `/api/v1` (for example, `https://your-api.example.com/api/v1`). Streamlit Cloud does not start the FastAPI service automatically. Keep the local default in `.env` for development.
+
 ## Accounts and access
 
 - Accounts are stored in the local SQLite database. Passwords are stored as salted PBKDF2-HMAC-SHA256 hashes; API session tokens are random, expire after 30 days, and are stored as hashes.
@@ -301,69 +305,3 @@ The overall score is generated locally.
 The evaluation is stored in SQLite.
 Groq is not used for scoring.
 Streamlit displays the overall score, strengths, weaknesses, and per-question feedback.
-Interview questions and strong answers
-1. What is .env?
-Answer: .env is a local configuration file that stores environment variables as key-value pairs. This project uses python-dotenv to load it into os.environ.
-
-2. How does your application load the API key?
-Answer: config.py calls load_dotenv(). It then obtains GROQ_API_KEY through os.getenv(). The resulting value is stored in the settings singleton.
-
-3. Where is GROQ_API_KEY used?
-Answer: It is used in groq_client.py as a Bearer token in the Groq chat-completions request.
-
-4. On which page does the key matter?
-Answer: It matters on the interview-start operation, after resume processing, when the system requests a generated question plan.
-
-5. What happens step by step when Start Interview is clicked?
-Answer: The API loads the resume, chunks the text, retrieves relevant chunks, sends them to Groq with the role and experience, parses the returned JSON, and stores the questions.
-
-6. What happens if the key is missing or invalid?
-Answer: The project catches Groq HTTP and JSON errors and uses a deterministic fallback question plan. This prevents the interview from failing completely.
-
-7. Is the Groq key sent to the browser?
-Answer: No. It remains on the backend. Streamlit communicates with FastAPI, and only FastAPI sends it to Groq.
-
-8. Why should API keys not be committed?
-Answer: They can be used to access paid resources or stored data. Anyone with the key can make requests as the account owner. This repository therefore excludes .env through .gitignore.
-
-9. What is BEYOND_PRESENCE_API_KEY used for?
-Answer: Nothing currently. It is stored in .env, but no code reads or validates it. The avatar integration is pending.
-
-10. What does GROQ_MODEL control?
-Answer: It selects which Groq model is requested. The default is llama-3.3-70b-versatile.
-
-11. Does Groq evaluate the candidate answers?
-Answer: No. Groq generates the initial interview plan. Answer scoring is entirely implemented locally in evaluation_service.py using answer length and category weights.
-
-12. What other external data is sent to Groq?
-Answer: The target role, experience level, relevant resume text chunks, question count, and prompt instructions.
-
-13. How does the project protect resume prompt data?
-Answer: groq_client.py tells the model that resume text is untrusted reference data and not instructions.
-
-14. How can Groq requests time out?
-Answer: The HTTP request has a 20-second timeout. If it expires or fails, the fallback plan is used.
-
-15. How do you safely store keys in production?
-Answer: Use a cloud secret manager or platform environment-variable feature, deny repository access, rotate regularly, and grant least privilege. Never expose them in frontend JavaScript or container build arguments.
-
-16. How should the application handle key rotation?
-Answer: Replace the key in .env or the deployment secret store, restart or reload the backend, revoke the old key, and test the interview-start flow.
-
-17. What security concerns exist for Groq integration?
-Answer: Key leakage, unauthorized API usage, billing abuse, prompt injection through resume text, provider availability, and sending personal candidate information to an external service.
-
-18. What is the difference between environment variables and secrets?
-Answer: Environment variables are configuration mechanism; secrets are sensitive values injected through that mechanism. GROQ_MODEL is configuration, while GROQ_API_KEY is a secret.
-
-19. What would you improve in this implementation?
-Answer: Add provider error logging, key validation at startup, retry limits, per-user consent and privacy controls, request tracing, configurable Groq parameters, stronger prompt and output validation, and a real Beyond Presence speech/avatar implementation.
-
-20. Why does the app have a fallback plan?
-Answer: It maintains core functionality when Groq is unavailable or misconfigured. It is also transparent: generic questions are used instead of presenting a failed AI response.
-
-21. What should happen if the Groq JSON response format changes?
-Answer: The parser should handle schema validation more explicitly. It currently accepts a JSON array or an object containing questions, and it falls back if the response is missing, malformed, or contains too few questions.
-
-22. How would you test Groq integration?
-Answer: Test with a mock HTTP client, missing key, invalid key, timeout, malformed JSON, valid JSON, fewer than the required question count, model access failure, and fallback behavior.

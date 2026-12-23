@@ -1,4 +1,5 @@
 import html
+import os
 import re
 import sys
 from pathlib import Path
@@ -21,7 +22,11 @@ from app.ui.dashboard_theme import (
 )
 from app.ui.landing_page import render_landing_page
 
-API_URL = "http://127.0.0.1:8000/api/v1"
+try:
+    API_URL = st.secrets["API_URL"]
+except (KeyError, FileNotFoundError):
+    API_URL = os.getenv("API_URL", "http://127.0.0.1:8000/api/v1")
+API_URL = str(API_URL).rstrip("/")
 
 st.set_page_config(page_title="AI Interviewer", page_icon="AI", layout="wide")
 
