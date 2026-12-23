@@ -72,6 +72,15 @@ p, label, [data-testid="stMarkdownContainer"] { color: var(--text); }
   font-size: 12px;
   letter-spacing: .04em;
 }
+.dashboard-brand-mark svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
 .dashboard-account {
   display: flex;
   align-items: center;
@@ -194,6 +203,24 @@ p, label, [data-testid="stMarkdownContainer"] { color: var(--text); }
 [data-testid="stFileUploaderDropzone"] {
   border-color: #CBD5E1;
   border-radius: 10px;
+}
+[data-testid="stTextInput"] input {
+  background: #FFFFFF !important;
+  color: #1E293B !important;
+}
+[data-testid="stTextInput"] input::placeholder {
+  color: #64748B !important;
+  opacity: 1;
+}
+[data-testid="stFormSubmitButton"] button {
+  border-color: #2563EB !important;
+  background: #2563EB !important;
+  color: #FFFFFF !important;
+}
+[data-testid="stFormSubmitButton"] button:hover {
+  border-color: #1D4ED8 !important;
+  background: #1D4ED8 !important;
+  color: #FFFFFF !important;
 }
 [data-testid="stForm"]:has([data-testid="stTextInputRootElement"]) {
   padding: 9px;
