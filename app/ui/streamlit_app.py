@@ -8,6 +8,8 @@ import requests
 import streamlit as st
 import streamlit.components.v1 as components
 
+st.set_page_config(page_title="AI Interviewer", page_icon="AI", layout="wide")
+
 _PROJECT_ROOT = str(Path(__file__).resolve().parents[2])
 if _PROJECT_ROOT not in sys.path:
     sys.path.insert(0, _PROJECT_ROOT)
@@ -22,13 +24,17 @@ from app.ui.dashboard_theme import (
 )
 from app.ui.landing_page import render_landing_page
 
-try:
-    API_URL = st.secrets["API_URL"]
-except (KeyError, FileNotFoundError):
-    API_URL = os.getenv("API_URL", "http://127.0.0.1:8000/api/v1")
+API_URL = os.getenv("API_URL")
+if not API_URL and any(
+    Path(secret_path).exists() for secret_path in st.config.get_option("secrets.files")
+):
+    try:
+        API_URL = st.secrets["API_URL"]
+    except KeyError:
+        pass
+if not API_URL:
+    API_URL = "http://127.0.0.1:8000/api/v1"
 API_URL = str(API_URL).rstrip("/")
-
-st.set_page_config(page_title="AI Interviewer", page_icon="AI", layout="wide")
 
 def auth_headers():
     token = st.session_state.get("auth_token")
@@ -702,8 +708,8 @@ else:
         answers = []
         for question in result["questions"]:
             st.markdown(
-                f'<div class="interview-question"><strong>{question["sequence_number"]}.</strong> '
-                f'{html.escape(str(question["question_text"]))}</div>',
+                f'<div class="interview-question"><strong>{question["sequence_number"]}. '
+                f'</strong>{html.escape(str(question["question_text"]))}</div>',
                 unsafe_allow_html=True,
             )
             answer = st.text_area(

@@ -7,14 +7,15 @@ AUTH_CSS = """
 :root { --blue:#2563EB; --navy:#0F172A; --text:#1E293B; --muted:#64748B; --line:#E2E8F0; }
 .stApp { background:#F8FAFC; font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
 header[data-testid="stHeader"] { background:transparent; }
-.block-container { max-width:1100px; padding-top:24px; }
-.auth-brand { display:flex; align-items:center; gap:10px; color:var(--navy); font-size:17px; font-weight:800; text-decoration:none; margin-bottom:22px; }
+.block-container { max-width:1000px; padding-top:16px; padding-bottom:20px; }
+.auth-brand, .auth-brand:hover, .auth-brand:focus, .auth-brand:visited { display:flex; align-items:center; gap:10px; color:var(--navy) !important; font-size:17px; font-weight:800; text-decoration:none !important; margin-bottom:16px; }
 .auth-mark { width:38px; height:38px; display:grid; place-items:center; border-radius:11px; background:var(--blue); color:white; }
-.stHorizontalBlock { gap:0 !important; border:1px solid var(--line); border-radius:18px; overflow:hidden; background:white; box-shadow:0 20px 55px rgba(15,23,42,.08); }
+.auth-mark svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8; }
+.stHorizontalBlock { gap:0 !important; border:1px solid #CBD5E1; border-radius:18px; overflow:hidden; background:white; box-shadow:0 20px 55px rgba(15,23,42,.08); }
 .stHorizontalBlock [data-testid="column"] { padding:0; }
 .stHorizontalBlock > div:first-child { background:linear-gradient(145deg,#1D4ED8,#2563EB 62%,#3B82F6); }
-.stHorizontalBlock > div:nth-child(2) { padding:42px 48px !important; box-sizing:border-box; }
-.auth-aside { min-height:540px; height:100%; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between; padding:48px; color:white; background:linear-gradient(145deg,#1D4ED8,#2563EB 62%,#3B82F6); }
+.stHorizontalBlock > div:nth-child(2) { padding:30px 40px !important; box-sizing:border-box; }
+.auth-aside { min-height:440px; height:100%; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between; padding:38px; color:white; background:linear-gradient(145deg,#1D4ED8,#2563EB 62%,#3B82F6); }
 .auth-aside h1 { margin:0 0 16px; font-size:38px; line-height:1.13; letter-spacing:-.04em; }
 .auth-aside p { color:#DBEAFE; line-height:1.75; }
 .auth-aside-note { border-top:1px solid rgba(255,255,255,.25); padding-top:18px; color:#DBEAFE; font-size:12px; line-height:1.6; }
@@ -55,7 +56,10 @@ def render_auth_page(mode: str) -> dict | None:
         else "Sign in to continue to your interview dashboard and practice."
     )
     st.markdown(
-        '<a class="auth-brand" href="?view=landing"><span class="auth-mark">AI</span>'
+        '<a class="auth-brand" href="?view=landing"><span class="auth-mark">'
+        '<svg viewBox="0 0 24 24" role="img" aria-label="Chat">'
+        '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>'
+        '</svg></span>'
         '<span>AI Interviewer</span></a>',
         unsafe_allow_html=True,
     )
