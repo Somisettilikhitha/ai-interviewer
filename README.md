@@ -305,3 +305,11 @@ The overall score is generated locally.
 The evaluation is stored in SQLite.
 Groq is not used for scoring.
 Streamlit displays the overall score, strengths, weaknesses, and per-question feedback.
+
+
+
+
+
+## Live Demo
+
+[Launch AI Interviewer](https://likhitha-ai-interviewer.streamlit.app/)
